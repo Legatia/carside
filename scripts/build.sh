@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 CC=${CC:-cc}
 CFLAGS=${CFLAGS:--std=c11 -O1 -g -Wall -Wextra -Wno-unused-parameter}
 EXE=""
-LIBS="-lm"
+LIBS="-lm -lpthread"
 case "$(uname -s)" in MINGW* | MSYS* | CYGWIN*) EXE=".exe" LIBS="" ;; esac
 if [ -n "${TARGET:-}" ]; then CC="$CC -target $TARGET"; fi
 mkdir -p build
