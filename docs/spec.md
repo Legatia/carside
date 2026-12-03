@@ -213,6 +213,7 @@ as soon as it changes, so a standing order reaches the butler at once.
 ; mcp.ini
 [car]
 command = ssh -p 2222 -o BatchMode=yes carside@127.0.0.1 carside-mcp
+reads = hints        ; the six tools carside marks read-only run unasked
 
 ; triggers.ini
 [car-watch]
@@ -220,8 +221,13 @@ mcp = car resource car://events
 do = Tell me what the car reported, and offer what you can do about it.
 ```
 
-No change to harness is needed. Its gate asks before every act (the
-tools are marked), its log and receipts record them, and its errands,
+No change to harness is needed. With `reads = hints` the six reads
+(status, signals, orders, events, wait, logbook) run unasked in a run
+the person watches; adding or removing an order asks as any tool does;
+the four acts are asked every time, because carside marks them
+(`anthropic/requiresUserInteraction`) and harness puts such tools with
+money tools. Checked with harness on 2026-12-03 (`harness mcp list`,
+`/reach`). Its log and receipts record the acts, and its errands,
 calendar and phone do what the car cannot (ring the garage, put the
 appointment in the calendar).
 

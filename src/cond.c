@@ -186,15 +186,32 @@ static int expr(P *p) { return binary(p, "or", CS_N_OR, conj); }
 bool cs_duration(const char *s, size_t n, double *out) {
     s = cs_trim(s, &n);
     if (n == 0) return false;
-    double mult = 1;
-    char last = s[n - 1];
-    if (last == 's') n--;
-    else if (last == 'm') mult = 60, n--;
-    else if (last == 'h') mult = 3600, n--;
-    else if (last == 'd') mult = 86400, n--;
+    /* a plain number is seconds */
     double v;
-    if (!cs_parse_double(s, n, &v) || v < 0) return false;
-    *out = v * mult;
+    if (cs_parse_double(s, n, &v)) {
+        if (v < 0) return false;
+        *out = v;
+        return true;
+    }
+    /* parts of a number and a unit: 30s, 10m, 2h, 1d, 2h10m */
+    double total = 0;
+    size_t i = 0;
+    while (i < n) {
+        size_t b = i;
+        while (i < n && ((s[i] >= '0' && s[i] <= '9') || s[i] == '.')) i++;
+        if (i == b || i == n) return false;
+        double part;
+        if (!cs_parse_double(s + b, i - b, &part)) return false;
+        switch (s[i]) {
+        case 's': total += part; break;
+        case 'm': total += part * 60; break;
+        case 'h': total += part * 3600; break;
+        case 'd': total += part * 86400; break;
+        default: return false;
+        }
+        i++;
+    }
+    *out = total;
     return true;
 }
 

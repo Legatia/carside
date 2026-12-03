@@ -1,0 +1,123 @@
+# carside
+
+The car's side of a household butler. A few small C programs that run on
+the car's computer (QNX 8.0), keep watch on its signals under standard
+names, keep its logbook, and do the few things a butler may do to a car
+(lock it, close the windows, warm it, charge it), only when it is parked
+and only after the person said yes. The butler reaches it as an MCP
+server.
+
+**State (2026-12-03): the portable core is built and tested on Windows
+and Linux; the QNX programs are not written yet.** There is no car: the
+drive is one minute of a real Tesla Model 3's CAN traffic, and the rest
+(locks, windows, battery, climate, tyres) is a model. See
+[docs/spec.md](docs/spec.md) and [docs/plan.md](docs/plan.md).
+
+## What a butler does with a car
+
+| The butler | carside |
+|---|---|
+| Has it ready: charged and warm before you leave | `car_charging`, `car_climate` |
+| Keeps watch: left unlocked, a window open, a tyre losing air | standing orders, which the car checks itself on every change |
+| Keeps the book: trips, charging, what it was told to do | the logbook, kept on the car |
+| Knows its place: nothing while the car moves; each act asked first | the actuator's gate, and the acts marked as needing a person |
+
+The calendar, the phone call to the garage and the conversation are the
+butler's ([harness](https://github.com/Legatia/zigworks) here); carside
+only gives it the car.
+
+## Try it without QNX
+
+Any C11 compiler (tested with `zig cc` on Windows and Linux):
+
+```
+CC="zig cc" sh scripts/build.sh
+./build/carside-tests                                  # 14 tests
+./build/carside check profiles/model3.ini              # the profile against its DBC files and VSS names
+./build/carside decode profiles/model3.ini data/model3-drive.log 20
+python3 scripts/smoke.py build/carside                 # one MCP session, 21 checks
+./build/carside serve profiles/model3.ini scenarios/morning.ini   # MCP on stdin and stdout
+```
+
+`carside decode` of the recorded minute:
+
+```
+t=20.0 Vehicle.Speed=15.68 km/h, Vehicle.IsMoving=true, Powertrain.Transmission.SelectedGear=127, ...
+t=40.0 Vehicle.Speed=37.12 km/h, ...
+end: Vehicle.Speed=-3.12 km/h, Powertrain.Transmission.SelectedGear=-1, ...
+```
+
+`car_status` early in the winter morning:
+
+```
+Tesla Model 3 (recorded drive, body model), at 2026-12-04T05:35:52Z.
+Parked (in Park, parking brake on).
+Not locked: driver's door, front passenger door, rear left door, rear right door, trunk.
+Doors: closed.
+Windows: closed.
+Charge 46 % (about 230 km), plugged in, limit 80 %.
+Climate off; cabin 1.5 °C, outside -3.0 °C.
+Tyres: 290, 290, 262, 290 kPa (front left, front right, rear left, rear right).
+Odometer 23456 km; service in 380 km.
+12 V battery 12.6 V.
+Standing orders: 0.
+```
+
+## With harness
+
+```ini
+; mcp.ini
+[car]
+command = "/path/to/carside" serve "/path/to/profiles/model3.ini" "/path/to/scenarios/morning.ini"
+reads = hints
+
+; triggers.ini: a standing order's report reaches the butler at once
+[car-watch]
+mcp = car resource car://events
+do = Tell me what the car reported, and offer what you can do about it.
+```
+
+harness then runs the six reads unasked and asks the person before each
+of the four acts.
+
+## Tools
+
+| Tool | Does |
+|---|---|
+| `car_status` | the car summed up for a person, then every value as JSON under its VSS name |
+| `car_signals` | signals whose name holds a word, with value, unit and age |
+| `car_order_add`, `car_orders`, `car_order_remove` | standing orders |
+| `car_events` | the orders' reports; also the resource `car://events`, with subscriptions |
+| `car_wait` | waits until a condition holds |
+| `car_logbook` | trips, charging, reports, commands |
+| `car_lock`, `car_windows_close`, `car_climate`, `car_charging` | the acts: parked only, asked every time |
+
+A standing order:
+
+```
+when Vehicle.Cabin.Door.Row1.DriverSide.IsLocked == false
+     and Vehicle.Powertrain.Transmission.SelectedGear == Park for 10m
+say  The car has been parked unlocked for ten minutes.
+```
+
+## Where things are
+
+| | |
+|---|---|
+| `src/dbc.c`, `src/decode.c` | DBC files and frames to values |
+| `src/profile.c`, `src/vss.c` | which signals a car has, under which VSS names (checked against VSS 6.1) |
+| `src/cond.c`, `src/orders.c` | the condition language and standing orders |
+| `src/logbook.c` | the logbook |
+| `src/act.c` | the acts and their gate |
+| `src/carsim.c`, `dbc/carside_body.dbc` | the body model and its frames |
+| `src/scenario.c` | scenarios: parked phases, recorded drives, body changes |
+| `src/car.c` | all of it together, and the status for people |
+| `src/mcp.c`, `src/json.c` | the MCP server |
+| `tools/` | the one program off QNX |
+
+## Licences
+
+carside: MIT. `dbc/tesla_model3_party.dbc`: opendbc, MIT
+([notice](dbc/OPENDBC-LICENSE)). `data/model3-drive.log`: comma.ai's
+commaCarSegments, MIT ([notice](data/README.md)). Signal names: COVESA
+VSS (names only, no file copied).

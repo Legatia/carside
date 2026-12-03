@@ -40,6 +40,11 @@ void test_cond_compares_joins_and_says_what_is_wrong(void) {
     T_CHECK(cs_cond_eval(&c, &st));
     T_INT(cs_cond_parse(&c, "Vehicle.Cabin.Door.Row1.DriverSide.IsLocked == false for 10m", &st, why, sizeof why), 0);
     T_NEAR(c.hold_s, 600, 1e-9);
+    double dd;
+    T_CHECK(cs_duration("2h10m", 5, &dd) && dd == 7800);
+    T_CHECK(cs_duration("90", 2, &dd) && dd == 90);
+    T_CHECK(cs_duration("1d", 2, &dd) && dd == 86400);
+    T_CHECK(!cs_duration("10x", 3, &dd) && !cs_duration("m", 1, &dd) && !cs_duration("-5m", 3, &dd));
     /* what is wrong, said plainly */
     T_INT(cs_cond_parse(&c, "Vehicle.Altitude > 3", &st, why, sizeof why), -1);
     T_STR(why, "no signal Vehicle.Altitude on this car");
