@@ -98,3 +98,29 @@ bool cs_vss_find(const char *name, cs_vss *out) {
     }
     return false;
 }
+
+static const struct {
+    const char *name, *word;
+    double v;
+} aliases[] = {
+    {"Vehicle.Powertrain.Transmission.SelectedGear", "Park", 126},
+    {"Vehicle.Powertrain.Transmission.SelectedGear", "Drive", 127},
+    {"Vehicle.Powertrain.Transmission.SelectedGear", "Reverse", -1},
+    {"Vehicle.Powertrain.Transmission.SelectedGear", "Neutral", 0},
+};
+
+bool cs_vss_alias(const char *name, const char *word, cs_value *out) {
+    for (size_t i = 0; i < sizeof aliases / sizeof aliases[0]; i++)
+        if (strcmp(aliases[i].name, name) == 0 && strcmp(aliases[i].word, word) == 0) {
+            *out = cs_num(aliases[i].v);
+            return true;
+        }
+    return false;
+}
+
+const char *cs_vss_word(const char *name, const cs_value *v) {
+    if (v->type != CS_NUM) return NULL;
+    for (size_t i = 0; i < sizeof aliases / sizeof aliases[0]; i++)
+        if (strcmp(aliases[i].name, name) == 0 && aliases[i].v == v->num) return aliases[i].word;
+    return NULL;
+}
