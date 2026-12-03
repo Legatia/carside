@@ -1,0 +1,66 @@
+VERSION ""
+
+NS_ :
+
+BS_:
+
+BU_: CS_BODY CS_ACT
+
+CM_ "carside's body model (carsim): the parts of the car the recorded drive does not carry. Its state goes out every 100 ms; commands come in as CS_command and are answered by CS_commandAck. Ids 0x6A0 to 0x6B1, unused on the Model 3 party bus.";
+
+BO_ 1696 CS_bodyState: 8 CS_BODY
+ SG_ CS_lockFL : 0|1@1+ (1,0) [0|1] "" CS_ACT
+ SG_ CS_lockFR : 1|1@1+ (1,0) [0|1] "" CS_ACT
+ SG_ CS_lockRL : 2|1@1+ (1,0) [0|1] "" CS_ACT
+ SG_ CS_lockRR : 3|1@1+ (1,0) [0|1] "" CS_ACT
+ SG_ CS_lockTrunk : 4|1@1+ (1,0) [0|1] "" CS_ACT
+ SG_ CS_trunkOpen : 5|1@1+ (1,0) [0|1] "" CS_ACT
+ SG_ CS_lowBeam : 6|1@1+ (1,0) [0|1] "" CS_ACT
+ SG_ CS_winFL : 8|7@1+ (1,0) [0|100] "%" CS_ACT
+ SG_ CS_winFR : 16|7@1+ (1,0) [0|100] "%" CS_ACT
+ SG_ CS_winRL : 24|7@1+ (1,0) [0|100] "%" CS_ACT
+ SG_ CS_winRR : 32|7@1+ (1,0) [0|100] "%" CS_ACT
+
+BO_ 1697 CS_battery: 8 CS_BODY
+ SG_ CS_soc : 0|10@1+ (0.1,0) [0|100] "%" CS_ACT
+ SG_ CS_range : 10|10@1+ (1000,0) [0|1000000] "m" CS_ACT
+ SG_ CS_charging : 20|1@1+ (1,0) [0|1] "" CS_ACT
+ SG_ CS_plugged : 21|1@1+ (1,0) [0|1] "" CS_ACT
+ SG_ CS_chargeLimit : 24|7@1+ (1,0) [0|100] "%" CS_ACT
+ SG_ CS_timeToComplete : 32|16@1+ (60,0) [0|3932100] "s" CS_ACT
+ SG_ CS_lvVoltage : 48|8@1+ (0.1,0) [0|25.5] "V" CS_ACT
+
+BO_ 1698 CS_climate: 8 CS_BODY
+ SG_ CS_acOn : 0|1@1+ (1,0) [0|1] "" CS_ACT
+ SG_ CS_defrost : 1|1@1+ (1,0) [0|1] "" CS_ACT
+ SG_ CS_setTemp : 8|8@1+ (0.5,0) [0|127.5] "C" CS_ACT
+ SG_ CS_cabinTemp : 16|8@1+ (0.5,-40) [-40|87.5] "C" CS_ACT
+ SG_ CS_outsideTemp : 24|8@1+ (0.5,-40) [-40|87.5] "C" CS_ACT
+
+BO_ 1699 CS_tyres: 8 CS_BODY
+ SG_ CS_tyreFL : 0|8@1+ (2,0) [0|510] "kPa" CS_ACT
+ SG_ CS_tyreFR : 8|8@1+ (2,0) [0|510] "kPa" CS_ACT
+ SG_ CS_tyreRL : 16|8@1+ (2,0) [0|510] "kPa" CS_ACT
+ SG_ CS_tyreRR : 24|8@1+ (2,0) [0|510] "kPa" CS_ACT
+ SG_ CS_tyreLowFL : 32|1@1+ (1,0) [0|1] "" CS_ACT
+ SG_ CS_tyreLowFR : 33|1@1+ (1,0) [0|1] "" CS_ACT
+ SG_ CS_tyreLowRL : 34|1@1+ (1,0) [0|1] "" CS_ACT
+ SG_ CS_tyreLowRR : 35|1@1+ (1,0) [0|1] "" CS_ACT
+
+BO_ 1700 CS_odometer: 8 CS_BODY
+ SG_ CS_odometer : 0|32@1+ (1,0) [0|4294967295] "m" CS_ACT
+ SG_ CS_distToService : 32|16@1- (1,0) [-32768|32767] "km" CS_ACT
+ SG_ CS_serviceDue : 48|1@1+ (1,0) [0|1] "" CS_ACT
+
+BO_ 1712 CS_command: 8 CS_ACT
+ SG_ CS_cmd : 0|8@1+ (1,0) [0|255] "" CS_BODY
+ SG_ CS_cmdSeq : 8|8@1+ (1,0) [0|255] "" CS_BODY
+ SG_ CS_cmdOn : 16|1@1+ (1,0) [0|1] "" CS_BODY
+ SG_ CS_cmdValue : 24|8@1+ (0.5,0) [0|127.5] "" CS_BODY
+
+BO_ 1713 CS_commandAck: 8 CS_BODY
+ SG_ CS_ackSeq : 0|8@1+ (1,0) [0|255] "" CS_ACT
+ SG_ CS_ackResult : 8|8@1+ (1,0) [0|255] "" CS_ACT
+
+VAL_ 1712 CS_cmd 1 "LOCK" 2 "UNLOCK" 3 "CLOSE_WINDOWS" 4 "CLIMATE" 5 "CHARGING" 6 "CHARGE_LIMIT" ;
+VAL_ 1713 CS_ackResult 0 "DONE" 1 "REFUSED" 2 "NOT_POSSIBLE" ;
