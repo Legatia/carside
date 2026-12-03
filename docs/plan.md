@@ -1,5 +1,10 @@
 # carside: the build plan
 
+Status, 2026-12-03 night: part 1 is done (steps 1 to 16; step 16 without a
+real model). Steps 19 to 23 are written without the SDP and type-checked
+against stand-ins (`qnx/`, `docs/qnx.md`); they have not been built with
+qcc or run. Steps 17, 18 and the runs of 19 to 24 wait for the SDP.
+
 From 2026-12-03 to the deadline, 2026-12-15 14:00 Eastern (20:00 in
 Poland). Each step ends with its tests passing; nothing is left half
 written between steps. The spec is `docs/spec.md`.

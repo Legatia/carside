@@ -8,7 +8,8 @@ and only after the person said yes. The butler reaches it as an MCP
 server.
 
 **State (2026-12-03): the portable core is built and tested on Windows
-and Linux; the QNX programs are not written yet.** There is no car: the
+and Linux. The five QNX programs are written and type-check, but have
+not run on QNX yet ([docs/qnx.md](docs/qnx.md)).** There is no car: the
 drive is one minute of a real Tesla Model 3's CAN traffic, and the rest
 (locks, windows, battery, climate, tyres) is a model. See
 [docs/spec.md](docs/spec.md) and [docs/plan.md](docs/plan.md).
@@ -114,6 +115,7 @@ say  The car has been parked unlocked for ten minutes.
 | `src/car.c` | all of it together, and the status for people |
 | `src/mcp.c`, `src/json.c` | the MCP server |
 | `tools/` | the one program off QNX |
+| `qnx/` | the QNX programs (carbus, carsided, carside-act, carsim, carside-mcp), the security policy, the start script |
 
 ## Licences
 

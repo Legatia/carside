@@ -1,0 +1,42 @@
+# carside's part of a QNX 8.0 security policy. Not a whole policy: QNX's
+# documented way is to boot an image with --secpol=open, run the system
+# with secpolgenerate recording, take /dev/secpolgenerate/policy as the
+# base, and add these lines (then secpolcompile, and build the image with
+# --secpol=secure --policy=FILE). Written from QNX's policy-language
+# documentation; NOT YET RUN on QNX.
+#
+# The point: carside-mcp, the program the agent talks to, may read the
+# car's side and ask the actuator, and may not connect to the CAN bus at
+# all. Only carside-act and carsim may write to the bus; carsided only reads.
+
+type carbus_t;          # the bus (carbus, or a dev-can-* driver)
+type carbus_rx_t;       # its rx channel: /dev/can0/rx0 and the clock
+type carbus_tx_t;       # its tx channel: /dev/can0/tx0
+type carsided_t;
+type carside_files_t;   # carsided's channel: /dev/carside/*
+type carside_act_t;
+type carside_act_chan_t;
+type carsim_t;
+type carside_mcp_t;
+
+# the bus: rx and tx are on two channels, each its own type
+allow_attach carbus_t /dev/can0/rx0 carbus_rx_t;
+allow_attach carbus_t /dev/carbus/clock carbus_rx_t;
+allow_attach carbus_t /dev/can0/tx0 carbus_tx_t;
+allow { carsided_t carside_act_t carsim_t } carbus_rx_t:channel connect;
+allow { carside_act_t carsim_t } carbus_tx_t:channel connect;
+
+# the car's side
+allow_attach carsided_t /dev/carside/* carside_files_t;
+allow { carside_mcp_t carside_act_t } carside_files_t:channel connect;
+
+# the actuator's name
+allow_attach carside_act_t /dev/name/local/carside-act carside_act_chan_t;
+allow carside_mcp_t carside_act_chan_t:channel connect;
+
+# what publishing a path and a channel takes (to be checked against the
+# names secpolgenerate writes)
+allow { carbus_t carsided_t carside_act_t } self:ability { pathspace public_channel };
+
+# carside_mcp_t: no rule for carbus_rx_t or carbus_tx_t, so it cannot
+# connect to the bus. qnx/check-policy.sh shows it.
