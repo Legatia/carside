@@ -79,7 +79,7 @@ end: Vehicle.Speed=-3.12 km/h, Powertrain.Transmission.SelectedGear=-1, ...
 `car_status` early in the winter morning:
 
 ```
-Tesla Model 3 (recorded drive, body model), at 2026-12-04T05:35:52Z.
+The test car (a recorded drive and a body model), at 2026-12-04T05:35:52Z.
 Parked (in Park, parking brake on).
 Not locked: driver's door, front passenger door, rear left door, rear right door, trunk.
 Doors: closed.

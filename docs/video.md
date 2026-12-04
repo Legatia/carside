@@ -3,8 +3,9 @@
 **For the owner, who records and publishes it.** The rules: under three
 minutes, public on YouTube, footage of carside running on the device it
 was built for (here QNX 8.0 in QEMU), no third-party trademarks or
-music without permission. So: no car makers' logos on screen (say "a
-recorded drive", not a brand, in the picture), no music, or music you
+music without permission. So: no car makers' logos or names on screen (the profile names the car "the test car"; say "a
+recorded drive", not a brand, in the picture; keep file names such as
+`tesla_model3_party.dbc` out of the shot), no music, or music you
 made or that is licensed for it.
 
 Record only once everything below has actually run on QNX; if a step
