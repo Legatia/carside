@@ -114,7 +114,7 @@ static int message(parser *p, cursor *c) {
     return 0;
 }
 
-static int signal(parser *p, cursor *c) {
+static int parse_signal(parser *p, cursor *c) {
     const char *w, *name;
     size_t wn, name_n;
     word(c, &w, &wn); /* SG_ */
@@ -271,7 +271,7 @@ static int parse_text(parser *p, const char *text, size_t len, const char *path,
                 /* a signal of the placeholder message is skipped with it */
                 continue;
             }
-            r = signal(p, &c);
+            r = parse_signal(p, &c);
             if (r == -1) return bad(p, where, n, "bad SG_ line");
         } else if (cs_starts(line, ln, "VAL_ ")) {
             p->current = -1;
