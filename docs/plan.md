@@ -4,6 +4,10 @@ Status, 2026-12-03 night: part 1 is done (steps 1 to 16; step 16 without a
 real model). Steps 19 to 23 are written without the SDP and type-checked
 against stand-ins (`qnx/`, `docs/qnx.md`); they have not been built with
 qcc or run. Steps 17, 18 and the runs of 19 to 24 wait for the SDP.
+2026-12-04: drafts for part 3, all marked as waiting for the QNX run:
+the Devpost text (`docs/entry.md`), the video script (`docs/video.md`),
+the tutorial (`docs/tutorial.md`, its program type-checked), and the
+README's QNX build line and list of where QNX is used.
 
 From 2026-12-03 to the deadline, 2026-12-15 14:00 Eastern (20:00 in
 Poland). Each step ends with its tests passing; nothing is left half

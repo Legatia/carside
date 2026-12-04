@@ -27,6 +27,34 @@ The calendar, the phone call to the garage and the conversation are the
 butler's ([harness](https://github.com/Legatia/zigworks) here); carside
 only gives it the car.
 
+## On QNX 8.0
+
+QNX 8.0 (QNX Everywhere), target QEMU x86_64, toolchain `qcc
+-Vgcc_ntox86_64` from SDP 8.0. **Not yet built or run on QNX**; the
+steps are in [docs/qnx.md](docs/qnx.md):
+
+```
+source ~/qnx800/qnxsdp-env.sh
+make                      # build/qnx-gcc_ntox86_64/
+# copy to the image, then on the target:
+sh qnx/start.sh
+cat /dev/carside/status
+sh qnx/check-policy.sh
+```
+
+Where QNX is used, for reviewers:
+
+| File | QNX in it |
+|---|---|
+| `qnx/carbus.c` | a resource manager (`resmgr_attach`, `iofunc_*`) answering the CAN driver `devctl`s `CAN_DEVCTL_RX_FRAME_RAW_BLOCK`/`_NOBLOCK` and `CAN_DEVCTL_TX_FRAME_RAW`; rx and tx on two channels (`dispatch_create_channel`); a blocked reader answered later (`_RESMGR_NOREPLY`, `MsgReply`) |
+| `qnx/carsided.c` | a resource manager publishing `/dev/carside/*`: read and write handlers, a query per open file |
+| `qnx/carside_act.c` | a message-passing server (`name_attach`, `MsgReceive`, `MsgReply`), the only program that writes to the bus |
+| `qnx/carside_mcp.c` | the MCP server; `name_open` and `MsgSend` to the actuator |
+| `qnx/qnxbus.c` | CAN frames through `devctl()` |
+| `qnx/secpol-carside.txt`, `qnx/check-policy.sh` | the security policy's carside types and rules, and a check of each refusal |
+| `qnx/start.sh` | each program under its security type and priority (`on -T`, `on -p`) |
+| `Makefile` | the `qcc` build |
+
 ## Try it without QNX
 
 Any C11 compiler (tested with `zig cc` on Windows and Linux):
