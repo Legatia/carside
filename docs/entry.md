@@ -142,7 +142,7 @@ harness (Zig)
 ## Links
 
 - Repository: https://github.com/Legatia/carside (MIT; [the owner sets the About description so the licence shows])
-- Video: [YouTube link, public]
+- Video: https://youtu.be/Hyp95cRYrDE
 - Tutorial: https://github.com/Legatia/carside/blob/main/docs/tutorial.md
 
 ## Build and run (for the form's instructions field)
