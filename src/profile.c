@@ -209,7 +209,7 @@ int cs_profile_parse(cs_profile *p, const char *text, size_t len, const char *pa
             cs_path_near(p->path, e->value, full, sizeof full);
             cs_diag dd = {0};
             if (cs_dbc_load(&bus->dbc[bus->ndbc], full, &dd) != 0) {
-                char msg[600];
+                char msg[760];
                 snprintf(msg, sizeof msg, "%s: %s%s%.0d", full, dd.what, dd.line ? " at line " : "", dd.line);
                 fail(d, p->path, e->line, msg);
                 goto out;

@@ -72,7 +72,7 @@ static void handle(const cs_act_req *r, cs_act_rep *rep, int tx) {
     pthread_mutex_unlock(&lock);
     if (ok != 0) {
         rep->result = -1;
-        snprintf(rep->answer, sizeof rep->answer, "Not done (%s): %s.", label, why);
+        snprintf(rep->answer, sizeof rep->answer, "Not done (%s): %.180s.", label, why);
         journal(label, r, why);
         return;
     }

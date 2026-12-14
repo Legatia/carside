@@ -119,7 +119,7 @@ static int comparison(P *p) {
     char word[CS_STR_MAX];
     snprintf(word, sizeof word, "%.*s", (int)(vn < sizeof word ? vn : sizeof word - 1), val);
     if (!cs_value_parse(val, vn, type, &v) && !cs_vss_alias(sname, word, &v)) {
-        char msg[200];
+        char msg[320];
         snprintf(msg, sizeof msg, "%s is a %s, and %s is not one", sname, cs_type_name(type), word);
         fail(p, "%s", msg);
         return -1;
@@ -180,8 +180,8 @@ static int binary(P *p, const char *kw, cs_node_kind kind, int (*sub)(P *)) {
     return a;
 }
 
-static int conj(P *p) { return binary(p, "and", CS_N_AND, unary); }
-static int expr(P *p) { return binary(p, "or", CS_N_OR, conj); }
+static int conjunction(P *p) { return binary(p, "and", CS_N_AND, unary); }
+static int expr(P *p) { return binary(p, "or", CS_N_OR, conjunction); }
 
 bool cs_duration(const char *s, size_t n, double *out) {
     s = cs_trim(s, &n);

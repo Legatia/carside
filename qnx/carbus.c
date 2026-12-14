@@ -78,7 +78,7 @@ static void ocb_free(IOFUNC_OCB_T *o) {
     free(o);
 }
 
-static iofunc_funcs_t ocb_funcs = {_IOFUNC_NFUNCS, ocb_calloc, ocb_free};
+static iofunc_funcs_t ocb_funcs = {.nfuncs = _IOFUNC_NFUNCS, .ocb_calloc = ocb_calloc, .ocb_free = ocb_free};
 
 static void to_msg(const cs_frame *f, struct can_msg *m) {
     memset(m, 0, sizeof *m);
@@ -102,7 +102,7 @@ static void from_msg(const struct can_msg *m, cs_frame *f) {
 }
 
 typedef struct {
-    io_devctl_reply_t o;
+    struct _io_devctl_reply o;
     struct can_msg m;
 } rx_reply;
 
@@ -131,7 +131,7 @@ static void deliver(const cs_frame *f) {
 }
 
 static int rx_devctl(resmgr_context_t *ctp, io_devctl_t *msg, RESMGR_OCB_T *ocb) {
-    int status = iofunc_devctl_default(ctp, msg, ocb);
+    int status = iofunc_devctl_default(ctp, msg, &ocb->hdr);
     if (status != _RESMGR_DEFAULT) return status;
     if (msg->i.dcmd != CAN_DEVCTL_RX_FRAME_RAW_BLOCK && msg->i.dcmd != CAN_DEVCTL_RX_FRAME_RAW_NOBLOCK) return ENOTTY;
     pthread_mutex_lock(&lock);
@@ -170,7 +170,7 @@ static int rx_unblock(resmgr_context_t *ctp, io_pulse_t *msg, RESMGR_OCB_T *ocb)
 }
 
 static int tx_devctl(resmgr_context_t *ctp, io_devctl_t *msg, RESMGR_OCB_T *ocb) {
-    int status = iofunc_devctl_default(ctp, msg, ocb);
+    int status = iofunc_devctl_default(ctp, msg, &ocb->hdr);
     if (status != _RESMGR_DEFAULT) return status;
     if (msg->i.dcmd != CAN_DEVCTL_TX_FRAME_RAW) return ENOTTY;
     /* the frame must have come whole with the message */

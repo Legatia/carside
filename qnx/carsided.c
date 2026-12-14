@@ -48,7 +48,7 @@ struct cs_ocb {
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static cs_car car;
 static iofunc_attr_t attrs[F_COUNT];
-static iofunc_mount_t mount;
+static iofunc_mount_t ocb_mount;
 static resmgr_connect_funcs_t connect_funcs;
 static resmgr_io_funcs_t io_funcs;
 
@@ -70,7 +70,7 @@ static void ocb_free(IOFUNC_OCB_T *o) {
     free(o);
 }
 
-static iofunc_funcs_t ocb_funcs = {_IOFUNC_NFUNCS, ocb_calloc, ocb_free};
+static iofunc_funcs_t ocb_funcs = {.nfuncs = _IOFUNC_NFUNCS, .ocb_calloc = ocb_calloc, .ocb_free = ocb_free};
 
 static void set_answer(struct cs_ocb *o, cs_buf *text, cs_buf *json) {
     cs_buf all = {0};
@@ -279,8 +279,8 @@ int main(int argc, char **argv) {
     iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &connect_funcs, _RESMGR_IO_NFUNCS, &io_funcs);
     io_funcs.read = io_read;
     io_funcs.write = io_write;
-    memset(&mount, 0, sizeof mount);
-    mount.funcs = &ocb_funcs;
+    memset(&ocb_mount, 0, sizeof ocb_mount);
+    ocb_mount.funcs = &ocb_funcs;
     dispatch_t *dpp = dispatch_create_channel(-1, 0);
     if (!dpp) {
         fprintf(stderr, "carsided: no channel: %s\n", strerror(errno));
@@ -293,7 +293,7 @@ int main(int argc, char **argv) {
     for (int i = 0; i < F_COUNT; i++) {
         bool ro = i == F_STATUS || i == F_LAST;
         iofunc_attr_init(&attrs[i], S_IFNAM | (ro ? 0444 : 0666), NULL, NULL);
-        attrs[i].mount = &mount;
+        attrs[i].mount = &ocb_mount;
         char path[64];
         snprintf(path, sizeof path, CS_CARSIDE_DIR "/%s", names[i]);
         if (resmgr_attach(dpp, &ra, path, _FTYPE_ANY, 0, &connect_funcs, &io_funcs, &attrs[i]) == -1) {
