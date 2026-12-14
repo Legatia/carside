@@ -129,7 +129,7 @@ file (`/dev/carside/signals`: a word; `/dev/carside/check`: a condition).
    `secpolcompile`). On that image:
 
    ```
-   sh /data/carside/start.sh &
+   (sh /data/carside/start.sh >/data/carside/start.log 2>&1 </dev/null &)
    sh /data/carside/check-policy.sh
    ok 1 - carside-mcp's type may read the car's side
    ok 2 - carside-mcp's type may not open the bus to read
@@ -140,6 +140,10 @@ file (`/dev/carside/signals`: a word; `/dev/carside/check`: a condition).
    ok 7 - a type the policy does not know cannot be used
    # 7 checks
    ```
+
+   (The programs' output goes to a file: under this policy their types
+   may not open `/dev/null`, and with their output sent there three of
+   the four ended at once.)
 
    The refusal itself: `on -T carside_mcp_t cat /dev/can0/rx0` answers
    `cat: /dev/can0/rx0: Operation not permitted`.

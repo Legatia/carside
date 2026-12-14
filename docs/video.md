@@ -14,11 +14,16 @@ part of that run: try it once before recording, and if a step does not
 work, leave it out rather than fake it.
 
 The image to record on is the one built with `--secpol=secure`, with
-`sh /data/carside/start.sh &` run first. The scenario's night runs fast:
+`(sh /data/carside/start.sh >/data/carside/start.log 2>&1 </dev/null &)` run first. The scenario's night runs fast:
 after the start the car is parked for one minute of real time (the
 night), drives for two, and is then parked for eight more (the working
 day). Start carside again (`slay carbus carsim carside-act carsided`,
 then `start.sh`) just before recording, so the script's timing fits.
+
+A first cut was recorded on 2026-12-14 without the chat: one terminal,
+every command run live against the secure image, the agent's side shown
+as the MCP calls themselves (1:52, with a title and an end card). The
+table below is the fuller version with harness's chat beside it.
 
 Layout: the QNX terminal (QEMU, ssh) on the left, the agent's chat
 (harness) on the right. About 2:40 in all.

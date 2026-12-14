@@ -41,7 +41,7 @@ CAN bus. The steps, with what the first run changed, are in
 source ~/qnx800/qnxsdp-env.sh
 make                      # build/qnx-gcc_ntox86_64/
 # copy to the image (docs/qnx.md), then on the target:
-sh /data/carside/start.sh &
+(sh /data/carside/start.sh >/data/carside/start.log 2>&1 </dev/null &)
 cat /dev/carside/status
 sh /data/carside/check-policy.sh     # 7 checks
 on -T carside_mcp_t cat /dev/can0/rx0
