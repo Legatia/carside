@@ -1,0 +1,34 @@
+# The tutorial's part of a policy (docs/tutorial.md): added to the base
+# that secpolgenerate recorded. Run on QNX 8.0.
+type twochan_t;        # the resource manager
+type reader_t;         # a program that may use it
+type stranger_t;       # a program that may not
+
+allow_attach twochan_t {
+    /dev/twochan/get
+    /dev/twochan/set
+};
+allow twochan_t self:ability {
+    pathspace
+    public_channel
+    prot_exec
+    map_fixed
+};
+
+allow reader_t self:ability {
+    prot_exec
+    map_fixed
+    channel_connect:twochan_t
+};
+
+# the same, without the connection
+allow stranger_t self:ability {
+    prot_exec
+    map_fixed
+};
+
+# root's ssh login may start all three, and write the value itself
+allow user_root_t self:ability {
+    settypeid:twochan_t,reader_t,stranger_t
+    channel_connect:twochan_t
+};

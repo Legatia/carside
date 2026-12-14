@@ -1,9 +1,8 @@
 /* twochan: one value, two paths, two channels. Reading /dev/twochan/get
  * gives the value; writing a number to /dev/twochan/set changes it. Each
- * path is attached on its own channel, so a QNX security policy can let
- * a program connect to one and not the other.
+ * path is attached on its own channel, with its own thread.
  *
- * The example of docs/tutorial.md. NOT YET RUN on QNX.
+ * The example of docs/tutorial.md. Built with qcc and run on QNX 8.0.
  *
  *   qcc -Vgcc_ntox86_64 -o twochan twochan.c
  */
@@ -12,8 +11,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/iofunc.h> /* before dispatch.h: it makes RESMGR_OCB_T the library's OCB, not void */
 #include <sys/dispatch.h>
-#include <sys/iofunc.h>
 #include <sys/neutrino.h>
 
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;

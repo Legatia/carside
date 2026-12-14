@@ -1,9 +1,8 @@
 # The Devpost entry: a draft
 
-**A draft for the owner, who submits it.** Parts in [square brackets]
-wait for the first run on QNX 8.0 and must be filled in from what
-actually happened, or the claim taken out. Nothing here says carside
-has run on QNX until it has.
+**A draft for the owner, who submits it.** carside was built and run on
+QNX 8.0 on 2026-12-14 (docs/qnx.md has what ran); the parts still in
+[square brackets] are the owner's links.
 
 Category: **Automotive & Mobility**. Bonus prizes it can enter: **Best
 use of QNX-specific technologies** (resource managers, message passing,
@@ -66,20 +65,26 @@ behaviour.
 
 | Program | What it is on QNX |
 |---|---|
-| `carbus` (`qnx/carbus.c`) | A resource manager that is a CAN bus in software. It answers the same `devctl` requests as QNX's `dev-can-*` drivers (`CAN_DEVCTL_RX_FRAME_RAW_BLOCK`, `_NOBLOCK`, `CAN_DEVCTL_TX_FRAME_RAW`), so the other programs would read a real CAN controller unchanged. **rx and tx are attached on two different channels**, which is what lets the policy say "may read the bus, may not write it". A blocked reader's reply is held (`_RESMGR_NOREPLY`) and sent with `MsgReply` the moment a frame arrives. |
+| `carbus` (`qnx/carbus.c`) | A resource manager that is a CAN bus in software. It answers the same `devctl` requests as QNX's `dev-can-*` drivers (`CAN_DEVCTL_RX_FRAME_RAW_BLOCK`, `_NOBLOCK`, `CAN_DEVCTL_TX_FRAME_RAW`), so the other programs would read a real CAN controller unchanged. rx and tx are attached on two channels, each with its own thread. A blocked reader's reply is held (`_RESMGR_NOREPLY`) and sent with `MsgReply` the moment a frame arrives. |
 | `carsided` (`qnx/carsided.c`) | A resource manager publishing `/dev/carside/status`, `signals`, `orders`, `events`, `logbook`, `check`, `last`, `journal`. It decodes the bus, keeps the signals, checks the standing orders and keeps the logbook. `cat /dev/carside/status` works from a shell. |
 | `carside-act` (`qnx/carside_act.c`) | The only program that commands the car. A server on a named channel (`name_attach`, `MsgReceive`, `MsgReply`); it reads "parked" from the bus itself rather than trusting anyone, and records every command. |
 | `carsim` (`qnx/carsim_main.c`) | The car body model, as its own process on the bus. |
-| `carside-mcp` (`qnx/carside_mcp.c`) | The MCP server the agent talks to over ssh. It reads `/dev/carside/*` and sends acts to `carside-act` by `MsgSend`. **It can never open the bus**: the policy gives its type no rule for either bus channel. |
-| The policy (`qnx/secpol-carside.txt`) | Nine security types, one per program and channel; `allow_attach` and `channel connect` rules. `qnx/check-policy.sh` shows each refusal on the target. |
+| `carside-mcp` (`qnx/carside_mcp.c`) | The MCP server the agent talks to over ssh. It reads `/dev/carside/*` and sends acts to `carside-act` by `MsgSend`. **It can never open the bus**: the policy gives its type no `channel_connect` ability for the bus's type, and the kernel answers "Operation not permitted". |
+| The policy (`qnx/secpol-carside.txt`) | Five security types, one per program; `allow_attach` rules for the paths and the `channel_connect` ability per server type, made from what `secpolgenerate` recorded on an image built with `--secpol=open`. `qnx/check-policy.sh` shows each allowance and refusal on an image built with `--secpol=secure`: 7 checks. |
 | Start (`qnx/start.sh`) | Each program under its type (`on -T`) and priority (`on -p`), below the network stack; `carsided` restarted if it ends. |
 
 Build: `qcc -Vgcc_ntox86_64` through the `Makefile`; target QEMU x86_64,
-QNX 8.0 (QNX Everywhere).
+QNX 8.0 (QNX Everywhere), images made with the SDP's `mkqnximage`.
 
-[After the run: what the run showed, e.g. the 14 unit tests passing on
-the target, `check-policy.sh`'s output, and what had to change from the
-first draft.]
+What ran on QNX 8.0: the same 14 unit tests as off QNX, on the target,
+0 failed; the four programs under their security types; the agent's MCP
+session over ssh (the reads, a standing order that reported a low tyre,
+acts done when parked and refused once the recorded drive began, the
+logbook); and `check-policy.sh`, 7 of 7, with
+`on -T carside_mcp_t cat /dev/can0/rx0` answered `Operation not
+permitted`. The QNX programs had been written from the documentation
+before we had the SDP; the first build needed five small fixes and the
+design held, except for the policy (below).
 
 ### Why a real-time, partitioned system is the right base
 
@@ -113,7 +118,15 @@ core behind resource managers and message passing.
   its own DBC file, so the act path is end to end.
 - Making a standing order cheap enough to check on every signal change
   (a small parsed tree, at most 32 terms, `for` durations).
-- [After the run: what QNX itself taught us.]
+- What QNX itself taught us: we had planned a policy that gave each
+  channel of the bus its own type, so one process could read the bus
+  and not write it. QNX 8.0's policy fences processes, not channels (a
+  type holds `channel_connect` for a server's type), and
+  `secpolgenerate` showed that in its first line of output. The policy
+  now enforces what matters most, that the agent's program cannot reach
+  the bus at all; splitting reading from writing would take the bus's
+  tx side in a process of its own. The tutorial is written around that
+  mistake.
 
 ### What's next
 
@@ -128,9 +141,9 @@ harness (Zig)
 
 ## Links
 
-- Repository: [the owner creates it; MIT licence, visible in About]
+- Repository: https://github.com/Legatia/carside (MIT; [the owner sets the About description so the licence shows])
 - Video: [YouTube link, public]
-- Tutorial: [link, if entered]
+- Tutorial: https://github.com/Legatia/carside/blob/main/docs/tutorial.md
 
 ## Build and run (for the form's instructions field)
 

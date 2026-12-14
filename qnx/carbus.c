@@ -8,8 +8,9 @@
  *   /dev/carbus/clock   read: the car's time and the wall time at its 0
  *
  * A frame written to tx0 goes to every reader of rx0, as on a bus. rx and
- * tx are attached on two channels, so a security policy can let a program
- * connect to one and not the other.
+ * tx are attached on two channels, each with its thread, so a slow writer
+ * does not hold up the readers. (QNX 8.0's security policy fences the
+ * whole process, not one channel: see qnx/secpol-carside.txt.)
  *
  *   carbus PROFILE SCENARIO
  */

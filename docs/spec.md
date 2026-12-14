@@ -144,8 +144,12 @@ or not done within 2 s).
   `CAN_DEVCTL_TX_FRAME_RAW`), so on a board with a CAN controller
   (`can-mcp2515` on a Raspberry Pi 4) the other programs are unchanged.
   It sends every frame written to tx to every reader of rx, as a bus
-  does. rx and tx are on two channels so the security policy can let a
-  program read the bus and not write to it.
+  does. rx and tx are on two channels. (Written before the run on QNX:
+  the plan was a policy type per channel, so a program could read the
+  bus and not write it. QNX 8.0's policy fences processes, not
+  channels, so the "may not write tx" of `carsided` in the table above
+  is kept by its code, not by the policy; what the policy does enforce
+  is `carside-mcp`'s row. See docs/qnx.md.)
 - `carsided` is a resource manager. Its files can be read from a shell:
   `cat /dev/carside/status`, `cat /dev/carside/signals`,
   `cat /dev/carside/events`, `cat /dev/carside/logbook`; orders are

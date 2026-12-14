@@ -30,28 +30,34 @@ only gives it the car.
 ## On QNX 8.0
 
 QNX 8.0 (QNX Everywhere), target QEMU x86_64, toolchain `qcc
--Vgcc_ntox86_64` from SDP 8.0. **Not yet built or run on QNX**; the
-steps are in [docs/qnx.md](docs/qnx.md):
+-Vgcc_ntox86_64` (12.2.0) from SDP 8.0, image by the SDP's
+`mkqnximage`. Built and run there on 2026-12-14: the 14 unit tests pass
+on the target, the agent's MCP session works over ssh, and on an image
+with the security policy in force the agent's program is refused on the
+CAN bus. The steps, with what the first run changed, are in
+[docs/qnx.md](docs/qnx.md):
 
 ```
 source ~/qnx800/qnxsdp-env.sh
 make                      # build/qnx-gcc_ntox86_64/
-# copy to the image, then on the target:
-sh qnx/start.sh
+# copy to the image (docs/qnx.md), then on the target:
+sh /data/carside/start.sh &
 cat /dev/carside/status
-sh qnx/check-policy.sh
+sh /data/carside/check-policy.sh     # 7 checks
+on -T carside_mcp_t cat /dev/can0/rx0
+cat: /dev/can0/rx0: Operation not permitted
 ```
 
 Where QNX is used, for reviewers:
 
 | File | QNX in it |
 |---|---|
-| `qnx/carbus.c` | a resource manager (`resmgr_attach`, `iofunc_*`) answering the CAN driver `devctl`s `CAN_DEVCTL_RX_FRAME_RAW_BLOCK`/`_NOBLOCK` and `CAN_DEVCTL_TX_FRAME_RAW`; rx and tx on two channels (`dispatch_create_channel`); a blocked reader answered later (`_RESMGR_NOREPLY`, `MsgReply`) |
+| `qnx/carbus.c` | a resource manager (`resmgr_attach`, `iofunc_*`) answering the CAN driver `devctl`s `CAN_DEVCTL_RX_FRAME_RAW_BLOCK`/`_NOBLOCK` and `CAN_DEVCTL_TX_FRAME_RAW`; rx and tx served by two threads on two channels (`dispatch_create_channel`); a blocked reader answered later (`_RESMGR_NOREPLY`, `MsgReply`) |
 | `qnx/carsided.c` | a resource manager publishing `/dev/carside/*`: read and write handlers, a query per open file |
 | `qnx/carside_act.c` | a message-passing server (`name_attach`, `MsgReceive`, `MsgReply`), the only program that writes to the bus |
 | `qnx/carside_mcp.c` | the MCP server; `name_open` and `MsgSend` to the actuator |
 | `qnx/qnxbus.c` | CAN frames through `devctl()` |
-| `qnx/secpol-carside.txt`, `qnx/check-policy.sh` | the security policy's carside types and rules, and a check of each refusal |
+| `qnx/secpol-carside.txt`, `qnx/check-policy.sh` | the security policy's carside types (`allow_attach`, the `channel_connect` ability per server type), made from what `secpolgenerate` recorded, and a check of each refusal |
 | `qnx/start.sh` | each program under its security type and priority (`on -T`, `on -p`) |
 | `Makefile` | the `qcc` build |
 

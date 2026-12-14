@@ -8,8 +8,16 @@ recorded drive", not a brand, in the picture; keep file names such as
 `tesla_model3_party.dbc` out of the shot), no music, or music you
 made or that is licensed for it.
 
-Record only once everything below has actually run on QNX; if a step
-did not work, leave it out rather than fake it.
+Everything in the QNX column below has run on QNX 8.0 (2026-12-14,
+docs/qnx.md). The chat column needs harness with a model, which was not
+part of that run: try it once before recording, and if a step does not
+work, leave it out rather than fake it.
+
+The image to record on is the one built with `--secpol=secure`, with
+`sh /data/carside/start.sh &` run first. The scenario's night runs fast:
+the car is parked for about the first two minutes after the start and
+then drives, so start carside again (`slay carbus carsim carside-act
+carsided`, then `start.sh`) just before recording.
 
 Layout: the QNX terminal (QEMU, ssh) on the left, the agent's chat
 (harness) on the right. About 2:40 in all.
@@ -23,7 +31,7 @@ Layout: the QNX terminal (QEMU, ssh) on the left, the agent's chat
 | 1:15–1:40 | Scenario runs on (fast night). The report arrives in the chat on its own: "The car has been parked unlocked for ten minutes." The agent offers to lock it. | Ten minutes later, car time, the car reports. The agent tells me and offers to lock it. |
 | 1:40–1:55 | The approval prompt; "yes". The car answers "Locked". `cat /dev/carside/logbook \| head` shows the command and who asked. | Every act is asked every time, and every command lands in the car's own logbook. |
 | 1:55–2:20 | The drive starts. Chat: "Close the windows." The car refuses: not parked. | And the car decides when it can be touched. While it moves, the actuator refuses, whatever the agent says: it reads "parked" from the bus itself. |
-| 2:20–2:35 | QNX: `qnx/check-policy.sh` output, the "may not open the bus" lines saying ok. | The agent's own program cannot reach the bus at all. That is not our code being careful: it is QNX's security policy, and the kernel enforces it. |
+| 2:20–2:35 | QNX: `sh /data/carside/check-policy.sh` (7 lines of ok), then `on -T carside_mcp_t cat /dev/can0/rx0`: "Operation not permitted". | The agent's own program cannot reach the bus at all. That is not our code being careful: it is QNX's security policy, and the kernel enforces it. |
 | 2:35–2:45 | Title: repository URL, "MIT". | carside. The car's side of the butler. |
 
 Lines to keep accurate: "four programs" (plus carside-mcp, started per

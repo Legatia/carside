@@ -2,7 +2,7 @@
 # Starts carside's programs on the target, each under its security type
 # (on -T) and priority (on -p). From the image's post_start, or by hand.
 # Below io-sock (21) and sshd, and the work per frame is bounded, so the
-# network stays reachable. NOT YET RUN on QNX.
+# network stays reachable. Run on QNX 8.0 (x86_64, QEMU).
 B=${CARSIDE_BIN:-/data/carside/bin}
 S=${CARSIDE_SHARE:-/data/carside/share}
 P=$S/profiles/model3.ini
