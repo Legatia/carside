@@ -8,10 +8,9 @@ recorded drive", not a brand, in the picture; keep file names such as
 `tesla_model3_party.dbc` out of the shot), no music, or music you
 made or that is licensed for it.
 
-Everything in the QNX column below has run on QNX 8.0 (2026-12-14,
-docs/qnx.md). The chat column needs harness with a model, which was not
-part of that run: try it once before recording, and if a step does not
-work, leave it out rather than fake it.
+Everything in the table below has run (2026-12-14): the QNX column on
+QNX 8.0 (docs/qnx.md), the chat column in harness's chat with a real
+model, reaching the car over ssh.
 
 The image to record on is the one built with `--secpol=secure`, with
 `(sh /data/carside/start.sh >/data/carside/start.log 2>&1 </dev/null &)` run first. The scenario's night runs fast:
@@ -20,10 +19,18 @@ night), drives for two, and is then parked for eight more (the working
 day). Start carside again (`slay carbus carsim carside-act carsided`,
 then `start.sh`) just before recording, so the script's timing fits.
 
-A first cut was recorded on 2026-12-14 without the chat: one terminal,
-every command run live against the secure image, the agent's side shown
-as the MCP calls themselves (1:52, with a title and an end card). The
-table below is the fuller version with harness's chat beside it.
+Two cuts were recorded on 2026-12-14, both against the secure image
+with every command run live. The first has one terminal and shows the
+agent's side as the MCP calls themselves (1:52). The second is the
+table below (2:20): the QNX terminal and harness's chat side by side in
+one take, a narration (a synthetic voice, its text along the bottom),
+a title and an end card. What that take showed, where it differs from
+the table: the agent asked four approvals for the two standing orders
+(it reworded the tyre order twice), the tyre order fired as well before
+the drive, and the request during the drive was "Warm the car up for
+me, 21 degrees", which the actuator refused ("the car is not in Park")
+and the logbook kept. For the take the scenario's `start` on the target
+was set to the current time, so the readings carry today's date.
 
 Layout: the QNX terminal (QEMU, ssh) on the left, the agent's chat
 (harness) on the right. About 2:40 in all.
