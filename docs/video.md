@@ -15,9 +15,10 @@ work, leave it out rather than fake it.
 
 The image to record on is the one built with `--secpol=secure`, with
 `sh /data/carside/start.sh &` run first. The scenario's night runs fast:
-the car is parked for about the first two minutes after the start and
-then drives, so start carside again (`slay carbus carsim carside-act
-carsided`, then `start.sh`) just before recording.
+after the start the car is parked for one minute of real time (the
+night), drives for two, and is then parked for eight more (the working
+day). Start carside again (`slay carbus carsim carside-act carsided`,
+then `start.sh`) just before recording, so the script's timing fits.
 
 Layout: the QNX terminal (QEMU, ssh) on the left, the agent's chat
 (harness) on the right. About 2:40 in all.
